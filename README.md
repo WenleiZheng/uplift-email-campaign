@@ -96,6 +96,35 @@ Qini coefficients in percentage points; 0 = random targeting. Hold-out of about 
 ![Qini curves](figures/qini.png)
 ![Observed uplift by predicted uplift](figures/uplift_bins.png)
 
+### 5. How many customers to e-mail depends on what an e-mail costs
+
+The data has no costs, so the cost is a parameter: the price of one e-mail as a share of the value of one extra visit (3% means a visit is worth about 33 e-mails). Net gain is in extra visits per 100 customers, after paying for the e-mails. Models send to customers whose predicted uplift exceeds the cost, so no cut-off is tuned on the hold-out. Each cell is measured on the 30% hold-out with the difference-in-means effect among the customers chosen, which is valid because assignment was random.
+
+**Women's e-mail** (average effect 4.5 pp, so sending to everyone stops paying at a cost of 4.5%)
+
+| E-mail cost (share of one extra visit's value) | Send to all | T-learner (logistic), send if predicted uplift > cost | Share sent | Rule: bought that category |
+|---|---|---|---|---|
+| 1% | +3.51 | +3.92 | 88% | +3.70 |
+| 2% | +2.51 | +3.26 | 69% | +3.15 |
+| 3% | +1.51 | +2.68 | 55% | +2.59 |
+| 4% | +0.51 | +2.16 | 54% | +2.04 |
+| 6% | -1.49 | +0.97 | 49% | +0.94 |
+
+**Men's e-mail** (average effect 7.7 pp)
+
+| E-mail cost (share of one extra visit's value) | Send to all | T-learner (logistic), send if predicted uplift > cost | Share sent | Rule: bought that category |
+|---|---|---|---|---|
+| 1% | +6.65 | +6.65 | 100% | +4.12 |
+| 2% | +5.65 | +5.65 | 100% | +3.57 |
+| 3% | +4.65 | +4.65 | 100% | +3.02 |
+| 4% | +3.65 | +3.65 | 100% | +2.48 |
+| 6% | +1.65 | +1.28 | 81% | +1.38 |
+
+- For the women's e-mail, targeting matters once the cost is above about 2%: at 4% sending to all nets +0.5 visits per 100 customers, while the logistic model or the one-line rule nets about +2.1 (95% intervals for the model: 1.3 to 3.1). At 6% sending to all loses visits, and targeting still gains (about +1.0).
+- The model and the rule are within each other's intervals at every cost level, as in the Qini results.
+- For the men's e-mail, sending to all is the best or near-best policy up to a 4% cost, and the rule loses money against it because it drops half the list for no reason.
+- These are visits, not revenue: the value per visit and the real cost per e-mail are needed to turn this into a profit figure.
+
 ## What the results show
 
 - **Both e-mails cause more visits, purchases and spend**, and the experiment passes its validity checks. The men's e-mail is the stronger one.
@@ -107,7 +136,7 @@ Qini coefficients in percentage points; 0 = random targeting. Hold-out of about 
 ## Limitations (read before quoting the numbers)
 
 - **Visits, not money.** Uplift models were trained on the visit outcome because conversions are rare (0.6 to 1.3%) and spend is 99% zeros. Targeting on visits is only useful if visits lead to revenue; the minimum detectable effect on spend with this sample is about $0.31 per customer, too coarse to compare targeting policies on spend.
-- **No cost data.** The dataset has no cost per e-mail or margin, so no profit-optimal cut-off is computed. "Top 50% keeps 86% of the effect" is a statement about visits.
+- **No real cost data.** The dataset has no cost per e-mail or margin, so section 5 treats cost as a parameter and measures gains in visits, not money. "Top 50% keeps 86% of the effect" is a statement about visits.
 - **Model noise is only partly captured.** The bootstrap interval covers hold-out sampling noise for one fitted model. The repeated splits vary the split and the fit, but they reuse the same 43,000 customers, so they are not independent and the ± sd understates the true uncertainty.
 - **The model shown in the bin chart was chosen after seeing results** (highest mean Qini over repeated splits). The tables report every model.
 - **No hyperparameter tuning.** Settings were fixed once. Tuning might change the ranking between learners; given the rule matches them, it is unlikely to change the conclusion.
@@ -120,7 +149,7 @@ Qini coefficients in percentage points; 0 = random targeting. Hold-out of about 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-pytest                               # 23 tests, synthetic data only, about 10 s
+pytest                               # 24 tests, synthetic data only, about 10 s
 python scripts/run_analysis.py       # downloads the data, about 3 min on an M3 laptop
 python scripts/run_analysis.py --quick   # fewer bootstrap draws and repeated splits
 ```

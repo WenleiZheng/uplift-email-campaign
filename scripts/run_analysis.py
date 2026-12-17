@@ -20,6 +20,7 @@ ARM_LABELS = {"mens": "Men's e-mail", "womens": "Women's e-mail"}
 RULE = "Rule: bought that category last year"
 FLAGS = {"mens": "bought men's items last year", "womens": "bought women's items last year", "newbie": "new customer in the last year"}
 SEED = 42
+COSTS = [0.01, 0.02, 0.03, 0.04, 0.06]
 
 
 def ab_analysis(df: pd.DataFrame, n_boot: int) -> dict:
@@ -144,6 +145,17 @@ def uplift_analysis(df: pd.DataFrame, n_boot: int, n_splits: int) -> tuple[dict,
                 repeated[name].append(metrics.qini_coefficient(c_te, b_te, m.fit(a_tr, b_tr, c_tr).predict(a_te)))
             repeated[RULE].append(metrics.qini_coefficient(c_te, b_te, a_te[:, rule_col]))
 
+        # targeting economics: e-mail cost expressed as a share of the value of one extra visit
+        targeting = {}
+        for cost in COSTS:
+            row = {"send_all": metrics.net_gain(yte, tte, np.ones(len(yte), bool), cost)}
+            for name, s in scores.items():
+                # models: send when predicted uplift exceeds the cost; the rule is a 0/1 flag
+                sel = s > 0.5 if name == RULE else s > cost
+                row[name] = {"share_sent": float(sel.mean()), "net": metrics.net_gain(yte, tte, sel, cost),
+                             "net_ci": [float(v) for v in metrics.bootstrap_net_gain(yte, tte, sel, cost, n_boot=min(n_boot, 500), seed=SEED)]}
+            targeting[str(cost)] = row
+
         table = {}
         for name, s in scores.items():
             rep = np.array(repeated[name])
@@ -164,6 +176,7 @@ def uplift_analysis(df: pd.DataFrame, n_boot: int, n_splits: int) -> tuple[dict,
             "test_ate": ate,
             "random_area": ate / 2,
             "models": table,
+            "targeting": targeting,
             "model_shown_in_bins": best,
             "bins": metrics.uplift_by_bin(yte, tte, scores[best], n_bins=5).to_dict(orient="records"),
         }

@@ -116,3 +116,16 @@ def test_qini_with_tied_scores_does_not_depend_on_row_order():
     assert len(frac) == 3  # origin, end of the "1" group, end of the "0" group
     assert metrics.qini_coefficient(y, t, rule) == pytest.approx(metrics.qini_coefficient(y[perm], t[perm], rule[perm]))
     assert metrics.qini_coefficient(y, t, rule) > 0
+
+
+def test_net_gain_send_all_equals_ate_minus_cost():
+    from uplift import metrics
+    rng = np.random.default_rng(0)
+    n = 200_000
+    t = rng.integers(0, 2, n)
+    y = (rng.random(n) < 0.10 + 0.05 * t).astype(float)
+    g = metrics.net_gain(y, t, np.ones(n, bool), cost=0.03)
+    assert abs(g - (0.05 - 0.03)) < 0.005
+    assert metrics.net_gain(y, t, np.zeros(n, bool), 0.03) == 0.0
+    # when the cost exceeds the effect, sending to nobody beats sending to everyone
+    assert metrics.net_gain(y, t, np.ones(n, bool), cost=0.08) < 0

@@ -91,3 +91,29 @@ def bootstrap_qini(y, t, scores: dict[str, np.ndarray], n_boot: int = 1000, seed
         for name, s in scores.items():
             out[name][b] = qini_coefficient(y[idx], t[idx], s[idx])
     return pd.DataFrame(out)
+
+
+def net_gain(y, t, selected, cost: float) -> float:
+    """Net gain per customer of e-mailing only the `selected` customers (boolean array).
+
+    Gain = share selected * (observed effect among them - cost per e-mail), in units of the
+    outcome (here visits), where `cost` is the price of one e-mail expressed in the same unit,
+    e.g. 0.03 means one e-mail costs as much as 0.03 extra visits are worth. The effect among
+    the selected is a difference in means, valid because assignment was randomised.
+    """
+    y, t, sel = np.asarray(y, float), np.asarray(t, int), np.asarray(selected, bool)
+    if sel.sum() == 0 or (sel & (t == 1)).sum() == 0 or (sel & (t == 0)).sum() == 0:
+        return 0.0
+    effect = y[sel & (t == 1)].mean() - y[sel & (t == 0)].mean()
+    return float(sel.mean() * (effect - cost))
+
+
+def bootstrap_net_gain(y, t, selected, cost: float, n_boot: int = 1000, seed: int = 0) -> np.ndarray:
+    """95% percentile interval of net_gain with the selection held fixed (hold-out noise only)."""
+    rng = np.random.default_rng(seed)
+    y, t, sel = np.asarray(y, float), np.asarray(t, int), np.asarray(selected, bool)
+    vals = np.empty(n_boot)
+    for b in range(n_boot):
+        i = rng.integers(0, len(y), len(y))
+        vals[b] = net_gain(y[i], t[i], sel[i], cost)
+    return np.percentile(vals, [2.5, 97.5])
