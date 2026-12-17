@@ -1,5 +1,7 @@
 # Who should get the e-mail? A/B testing and uplift modelling on a real campaign
 
+**In short:** both e-mails raise visits (men's +7.7 pp, women's +4.5 pp). For the women's e-mail, half the list carries about 86% of the effect, but a one-line rule ("bought women's items last year") ranks as well as five uplift models. For the men's e-mail there is nothing reliable to target.
+
 End-to-end causal analysis of a randomised e-mail experiment: validity checks, effect estimates with confidence intervals, variance reduction (CUPED and regression adjustment), then uplift models that rank customers by how much the e-mail changes their behaviour, evaluated with Qini curves against random targeting and against a one-line business rule.
 
 The meta-learners (S, T, X, DR) and the Qini metric are implemented here on top of scikit-learn, and checked on synthetic data where the true effect is known.
@@ -154,3 +156,7 @@ tests/                    checks against scipy, textbook values and the simulate
 - Lin, W. (2013). Agnostic notes on regression adjustments to experimental data. *Annals of Applied Statistics*.
 - Kunzel, S., Sekhon, J., Bickel, P., Yu, B. (2019). Metalearners for estimating heterogeneous treatment effects using machine learning. *PNAS*.
 - Kennedy, E. (2023). Towards optimal doubly robust estimation of heterogeneous causal effects. *Electronic Journal of Statistics*.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
