@@ -1,5 +1,7 @@
 # Who should get the e-mail? A/B testing and uplift modelling on a real campaign
 
+![ci](https://github.com/WenleiZheng/uplift-email-campaign/actions/workflows/ci.yml/badge.svg)
+
 **In short:** both e-mails raise visits (men's +7.7 pp, women's +4.5 pp). For the women's e-mail, half the list carries about 86% of the effect, but a one-line rule ("bought women's items last year") ranks as well as five uplift models. For the men's e-mail there is nothing reliable to target.
 
 End-to-end causal analysis of a randomised e-mail experiment: validity checks, effect estimates with confidence intervals, variance reduction (CUPED and regression adjustment), then uplift models that rank customers by how much the e-mail changes their behaviour, evaluated with Qini curves against random targeting and against a one-line business rule.
