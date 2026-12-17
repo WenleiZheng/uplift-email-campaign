@@ -6,7 +6,7 @@ here, on top of scikit-learn estimators, so each step is explicit.
 """
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
